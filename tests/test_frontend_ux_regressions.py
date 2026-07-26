@@ -27,6 +27,16 @@ class FrontendUxRegressionTests(unittest.TestCase):
         self.assertIn("body:not(.concept-result-open) .concept-page,", styles)
         self.assertIn("body:not(.concept-result-open) .concept-main {\n    min-height: auto;", styles)
 
+    def test_desktop_helpbot_has_room_for_header_controls(self):
+        index = (WEB / "index.html").read_text(encoding="utf-8")
+        styles = (WEB / "help-chatbot.css").read_text(encoding="utf-8")
+
+        self.assertIn("help-chatbot.css?v=20260727-2", index)
+        self.assertIn("--helpbot-panel-width: min(520px, calc(100vw - 48px));", styles)
+        self.assertIn("--helpbot-panel-height: min(760px, calc(100vh - 116px));", styles)
+        self.assertRegex(styles, r"(?s)\.helpbot-drag-handle \{.*?white-space: nowrap;")
+        self.assertRegex(styles, r"(?s)\.helpbot-reset \{.*?white-space: nowrap;")
+
     def test_public_copy_does_not_expose_internal_search_terms(self):
         public_source = "\n".join(
             (WEB / name).read_text(encoding="utf-8")

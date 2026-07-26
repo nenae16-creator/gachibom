@@ -367,6 +367,45 @@ final result: blocked
 
 final result: passed
 
+## 2026-07-27 데스크톱 챗봇 확장 QA
+
+- source visual truth path: `C:\Users\sjy17\AppData\Local\Temp\codex-clipboard-b1444398-857c-4680-924c-d1ba683c306c.png`
+- implementation screenshot path: `D:\Code\디엘톤최종\디엘톤최종\artifacts\helpbot-desktop-after.png`
+- focused comparison path: `D:\Code\디엘톤최종\디엘톤최종\artifacts\helpbot-desktop-comparison.png`
+- viewport: 구현 1280 × 720 CSS px, device scale factor 1
+- pixels and normalization: 소스 441 × 661px, 구현 전체 1265 × 712px, 구현 패널 520 × 604 CSS px. 비교본은 두 패널을 604px 높이로 정규화함.
+- state: 데스크톱 도움말 창 열림, 대화 초기 상태
+
+**Findings**
+
+- P0/P1/P2 잔여 결함 없음.
+- `창 이동`과 `새 대화`가 한 줄로 표시되고 상단 제목과 설명도 잘리지 않음.
+- 720px 높이에서도 패널 하단이 뷰포트 안에 24px 여유를 유지함.
+
+**Required Fidelity Surfaces**
+
+- Fonts and typography: 기존 글꼴, 굵기, 크기를 유지하고 두 상단 컨트롤만 줄바꿈을 차단함.
+- Spacing and layout rhythm: 데스크톱 기본 폭을 440px에서 520px로, 최대 높이를 660px에서 760px로 확대함. 작은 데스크톱에서는 `100vh - 116px`로 안전 여백을 유지함.
+- Colors and visual tokens: 기존 흰색 패널, 테두리, 그림자, 포커스 색상을 유지함.
+- Image quality and asset fidelity: 기존 가치봄 배지 이미지를 그대로 사용하며 새 자산이나 대체 아이콘을 추가하지 않음.
+- Copy and content: 제목, 안내 문구, 버튼명, 질문 예시를 변경하지 않음.
+
+**Comparison History**
+
+- 1차 기준 화면: 440px 패널에서 `창 이동`과 `새 대화`가 두 줄로 깨짐.
+- 1차 수정: 폭 520px, 높이 760px, 헤더 컨트롤 `white-space: nowrap` 적용.
+- 1차 QA: 1280 × 720에서 패널 하단이 12px 넘치는 P2를 확인함.
+- 최종 수정: 높이 계산을 `min(760px, calc(100vh - 116px))`로 보정함.
+- 최종 증거: 비교 이미지에서 버튼 한 줄, 설명 전체 노출, 패널 하단 24px 여유를 확인함.
+
+**Interaction and Runtime Checks**
+
+- 도움말 열기 버튼으로 창을 열고 `새 대화` 클릭 후 초기 메시지 1개가 유지되는 것을 확인함.
+- 콘솔 오류 0건.
+- 모바일 560px 이하의 전체 화면 규칙은 변경하지 않음.
+
+final result: passed
+
 ## 2026-07-14 조건 수정 상황 카드 컴팩트화 QA
 
 - source visual truth path: `C:\Users\jejunu\Pictures\Screenshots\스크린샷 2026-07-14 223208.png`
