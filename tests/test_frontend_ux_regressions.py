@@ -8,6 +8,25 @@ WEB = ROOT / "web"
 
 
 class FrontendUxRegressionTests(unittest.TestCase):
+    def test_mobile_map_uses_readable_bounds_and_external_toolbar(self):
+        index = (WEB / "index.html").read_text(encoding="utf-8")
+        script = (WEB / "app.js").read_text(encoding="utf-8")
+        styles = (WEB / "styles.css").read_text(encoding="utf-8")
+        mobile_styles = styles.split("@media (max-width: 560px) {", 1)[1]
+
+        self.assertIn("전체 경로 보기", index)
+        self.assertIn('window.matchMedia?.("(max-width: 560px)")?.matches', script)
+        self.assertIn("paddingTopLeft: mobile ? [64, 24] : [96, 106]", script)
+        self.assertIn("map.fitBounds(bounds, centerMapFitOptions(false))", script)
+        self.assertIn('grid-template-areas:\n      "header"\n      "map"', mobile_styles)
+        self.assertIn(".live-map-actions [data-map-layer-toggle]", mobile_styles)
+
+    def test_desktop_theme_section_does_not_leave_viewport_sized_blank_space(self):
+        styles = (WEB / "styles.css").read_text(encoding="utf-8")
+
+        self.assertIn("body:not(.concept-result-open) .concept-page,", styles)
+        self.assertIn("body:not(.concept-result-open) .concept-main {\n    min-height: auto;", styles)
+
     def test_public_copy_does_not_expose_internal_search_terms(self):
         public_source = "\n".join(
             (WEB / name).read_text(encoding="utf-8")
