@@ -9,6 +9,19 @@ STYLES = ROOT / "web" / "help-chatbot.css"
 
 
 class HelpChatbotPresenceTests(unittest.TestCase):
+    def test_mobile_chat_uses_full_viewport_without_draggable_panel(self):
+        script = SCRIPT.read_text(encoding="utf-8")
+        styles = STYLES.read_text(encoding="utf-8")
+        mobile_styles = styles.split("@media (max-width: 560px) {", 1)[1]
+
+        self.assertIn('inset: 0 !important', mobile_styles)
+        self.assertIn('height: 100dvh !important', mobile_styles)
+        self.assertIn('grid-template-columns: minmax(0, 1fr) 72px', mobile_styles)
+        self.assertIn('.helpbot-chip:nth-child(n + 3)', mobile_styles)
+        self.assertIn('if (isMobileHelpbotViewport())', script)
+        self.assertIn('shell.setAttribute("aria-hidden", "true")', script)
+        self.assertIn('document.body.classList.toggle("helpbot-mobile-open"', script)
+
     def test_hourly_presence_configuration_keeps_css_idle_nudge(self):
         script = SCRIPT.read_text(encoding="utf-8")
         styles = STYLES.read_text(encoding="utf-8")

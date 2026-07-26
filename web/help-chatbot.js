@@ -8,6 +8,7 @@
   const HELP_PRESENCE_MUTED_DATE_KEY = "gachibom:helpbot-presence-muted-date";
   const HELP_PRESENCE_LAST_HOUR_KEY = "gachibom:helpbot-presence-last-hour";
   const HELP_PRESENCE_TEST_MODE = new URLSearchParams(window.location?.search || "").get("helpbotTest") === "1";
+  const MOBILE_HELPBOT_BREAKPOINT = 560;
   const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: false,
     timeout: 10000,
@@ -20,6 +21,10 @@
   ]);
   let activeHelpApi = null;
   let quickRailSequence = 0;
+
+  function isMobileHelpbotViewport() {
+    return window.innerWidth <= MOBILE_HELPBOT_BREAKPOINT;
+  }
 
   const HELP_TOPICS = [
     {
@@ -1393,6 +1398,9 @@
     }
 
     handle.addEventListener("pointerdown", (event) => {
+      if (isMobileHelpbotViewport()) {
+        return;
+      }
       if (event.button !== undefined && event.button !== 0) {
         return;
       }
@@ -1572,6 +1580,11 @@
     }
 
     shell.addEventListener("pointermove", (event) => {
+      if (isMobileHelpbotViewport()) {
+        delete shell.dataset.resizeEdge;
+        shell.style.cursor = "";
+        return;
+      }
       if (resizeState || !positionRoot.classList.contains("is-open")) {
         return;
       }
@@ -1594,6 +1607,9 @@
     });
 
     shell.addEventListener("pointerdown", (event) => {
+      if (isMobileHelpbotViewport()) {
+        return;
+      }
       if (event.button !== undefined && event.button !== 0) {
         return;
       }
@@ -1682,6 +1698,11 @@
     window.addEventListener("blur", finishResize);
 
     window.addEventListener("resize", () => {
+      if (isMobileHelpbotViewport()) {
+        delete shell.dataset.resizeEdge;
+        shell.style.cursor = "";
+        return;
+      }
       const rect = shell.getBoundingClientRect();
       applySize(rect.width, rect.height, {
         rightGap: window.innerWidth - rect.right,
@@ -1775,6 +1796,11 @@
     shell.dataset.mode = mode;
     shell.setAttribute("role", "dialog");
     shell.setAttribute("aria-label", "가치봄 제주 도움말");
+    if (wingMode) {
+      shell.setAttribute("aria-modal", "true");
+      shell.setAttribute("aria-hidden", "true");
+      shell.tabIndex = -1;
+    }
 
     const sidebar = createElement("aside", "helpbot-sidebar");
     const intro = createElement("div");
@@ -1822,7 +1848,7 @@
     const headActions = createElement("div", "helpbot-head-actions");
     const dragHandle = createElement("span", "helpbot-drag-handle", "창 이동");
     dragHandle.setAttribute("aria-hidden", "true");
-    const resetButton = createElement("button", "helpbot-reset", "대화 초기화");
+    const resetButton = createElement("button", "helpbot-reset", "새 대화");
     resetButton.type = "button";
     headActions.appendChild(dragHandle);
     headActions.appendChild(resetButton);
@@ -1843,7 +1869,7 @@
     log.appendChild(
       createMessage(
         "bot",
-        "안녕하세요. 가치봄 제주 사용법, 추천 결과 보는 법, 접근성 확인 방법을 안내합니다. 가까운 시설을 찾을 때만 현재 위치를 요청합니다."
+        "가치봄 사용법과 접근성 정보를 물어보세요. 가까운 시설을 찾을 때만 현재 위치를 요청합니다."
       )
     );
 
@@ -2053,10 +2079,18 @@
         wingReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : wingButton;
       }
       wingWrap.classList.add("is-open");
+      shell.setAttribute("aria-hidden", "false");
       wingButton.setAttribute("aria-expanded", "true");
       wingButton.setAttribute("aria-label", "가치봄 도움말 닫기");
+      document.body.classList.toggle("helpbot-mobile-open", isMobileHelpbotViewport());
       wingWrap.dispatchEvent(new CustomEvent("helpbot-wing-opened"));
-      input.focus();
+      window.requestAnimationFrame(() => {
+        if (isMobileHelpbotViewport() && closeButton) {
+          closeButton.focus({ preventScroll: true });
+          return;
+        }
+        input.focus({ preventScroll: true });
+      });
     }
 
     function closeWing({ restoreFocus = true } = {}) {
@@ -2064,8 +2098,10 @@
         return;
       }
       wingWrap.classList.remove("is-open");
+      shell.setAttribute("aria-hidden", "true");
       wingButton.setAttribute("aria-expanded", "false");
       wingButton.setAttribute("aria-label", "가치봄 도움말 열기");
+      document.body.classList.remove("helpbot-mobile-open");
       wingWrap.dispatchEvent(new CustomEvent("helpbot-wing-closed"));
       if (restoreFocus) {
         const focusTarget = wingReturnFocus?.isConnected ? wingReturnFocus : wingButton;
@@ -2077,6 +2113,35 @@
     function isWingOpen() {
       return Boolean(wingWrap?.classList.contains("is-open"));
     }
+
+    shell.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab" || !isWingOpen()) {
+        return;
+      }
+      const focusable = Array.from(
+        shell.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
+      ).filter((element) => element.getClientRects().length > 0);
+      if (!focusable.length) {
+        event.preventDefault();
+        shell.focus({ preventScroll: true });
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (isWingOpen()) {
+        document.body.classList.toggle("helpbot-mobile-open", isMobileHelpbotViewport());
+      }
+    });
 
     function isHelpbotTarget(target, event) {
       const path = typeof event.composedPath === "function" ? event.composedPath() : [];

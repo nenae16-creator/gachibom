@@ -97,6 +97,7 @@ class FrontendUxRegressionTests(unittest.TestCase):
         base_styles = styles.split("@media (max-width: 1480px) {", 1)[0]
 
         self.assertIn(".detail-card .detail-disclosure-status small {\n  display: none", base_styles)
+        self.assertIn(".source-box,\n.validation-box {\n  margin-top: 13px", base_styles)
 
 
 if __name__ == "__main__":

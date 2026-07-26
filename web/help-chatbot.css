@@ -1608,8 +1608,23 @@
 }
 
 @media (max-width: 560px) {
+  body.helpbot-mobile-open {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   .helpbot-wing-wrap {
     --helpbot-wing-size: 44px;
+  }
+
+  .helpbot[data-mode="wing"] {
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .helpbot-wing-banner {
@@ -1651,6 +1666,11 @@
     padding-right: 14px;
   }
 
+  .helpbot-head {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: 10px;
+  }
+
   .helpbot-quick {
     padding-right: 14px;
     padding-left: 14px;
@@ -1665,7 +1685,7 @@
     scroll-snap-type: none;
   }
 
-  .helpbot-quick:not(.is-expanded) .helpbot-chip:nth-child(n + 5) {
+  .helpbot-quick:not(.is-expanded) .helpbot-chip:nth-child(n + 3) {
     display: none;
   }
 
@@ -1693,9 +1713,9 @@
   }
 
   .helpbot-head-avatar {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
   }
 
   .helpbot-head-actions {
@@ -1721,11 +1741,15 @@
   }
 
   .helpbot-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 72px;
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
 
   .helpbot-submit {
-    width: 100%;
+    width: auto;
+    padding: 0 12px;
   }
 
   .helpbot-nearby-card-head {

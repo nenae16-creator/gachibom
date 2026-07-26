@@ -3672,7 +3672,8 @@ body.concept-result-open .concept-result-panel {
 
 .visit-check,
 .gpt-box,
-.source-box {
+.source-box,
+.validation-box {
   margin-top: 13px;
   padding: 13px;
   border-radius: 16px;
