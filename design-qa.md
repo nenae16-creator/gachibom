@@ -529,3 +529,41 @@ final result: blocked
 - `node --check web/app.js`, `python -m unittest tests.test_saved_trips_frontend` 25개, `git diff --check` 통과.
 
 final result: passed
+
+## 2026-07-27 테마 선택 후 빈 공간 제거 QA
+
+- source visual truth path: `C:\Users\sjy17\AppData\Local\Temp\codex-clipboard-dbe8cf26-a07a-4b56-a97b-03438102c5bb.png`
+- implementation screenshot path: `D:\Code\디엘톤최종\디엘톤최종\artifacts\selected-theme-gap-after.png`
+- focused comparison path: `D:\Code\디엘톤최종\디엘톤최종\artifacts\selected-theme-gap-comparison.png`
+- viewport: 내부 앱 1653 × 1272 CSS px, 0.55배 축소한 1280 × 720 검증 프레임
+- pixels and normalization: 소스 1616 × 590px, 구현 1280 × 720px. 비교본은 둘을 909px 너비로 맞춰 세로 배치함.
+- state: `회복 중` 테마를 선택해 추천 결과 패널이 열린 데스크톱 화면
+
+**Findings**
+
+- P0/P1/P2 잔여 결함 없음.
+- 선택 결과 패널과 다음 추천 영역 사이의 뷰포트 강제 빈 공간을 제거하고 정상 하단 간격만 유지함.
+
+**Required Fidelity Surfaces**
+
+- Fonts and typography: 기존 제목, 설명, 수치, 버튼 글꼴과 줄바꿈을 변경하지 않음.
+- Spacing and layout rhythm: 데스크톱 `.concept-page`를 콘텐츠 높이에 맞추고, 선택 결과 카드·패널의 동일 높이 규칙은 유지함.
+- Colors and visual tokens: 기존 테마 색상, 테두리, 그림자, 표면 색상을 유지함.
+- Image quality and asset fidelity: 기존 테마 캐릭터와 장소 이미지를 그대로 사용함.
+- Copy and content: 카테고리명, 추천 장소, 조건 문구, 행동 버튼을 변경하지 않음.
+
+**Comparison History**
+
+- 이전 증거: 테마 선택 후 결과 패널이 끝난 뒤 다음 추천 영역까지 큰 흰 공간이 남음.
+- 원인: 선택 전 상태만 최소 높이를 해제해 `concept-result-open`에는 `calc(100vh - 72px)`가 남아 있었음.
+- 최종 수정: 1181px 이상에서 `.concept-page` 최소 높이를 선택 상태와 무관하게 콘텐츠 기준으로 변경함.
+- 최종 증거: 1653 × 1272 선택 상태에서 결과 패널 뒤 추천 영역이 정상 간격으로 바로 이어짐.
+
+**Interaction and Runtime Checks**
+
+- 시작 화면을 닫고 `회복 중` 카테고리를 클릭해 선택 결과 상태로 전환함.
+- 일반 1280 × 720 선택 화면의 콘솔 오류 0건.
+- 모바일과 태블릿의 기존 높이 규칙은 변경하지 않음.
+- 관련 프런트엔드 테스트 40개와 `git diff --check` 통과.
+
+final result: passed

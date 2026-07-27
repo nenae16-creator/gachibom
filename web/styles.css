@@ -445,7 +445,10 @@ body.concept-result-open .concept-page::after {
 }
 
 @media (min-width: 1181px) {
-  body:not(.concept-result-open) .concept-page,
+  .concept-page {
+    min-height: auto;
+  }
+
   body:not(.concept-result-open) .concept-main {
     min-height: auto;
   }

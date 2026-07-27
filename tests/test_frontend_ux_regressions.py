@@ -24,7 +24,7 @@ class FrontendUxRegressionTests(unittest.TestCase):
     def test_desktop_theme_section_does_not_leave_viewport_sized_blank_space(self):
         styles = (WEB / "styles.css").read_text(encoding="utf-8")
 
-        self.assertIn("body:not(.concept-result-open) .concept-page,", styles)
+        self.assertIn("@media (min-width: 1181px) {\n  .concept-page {\n    min-height: auto;", styles)
         self.assertIn("body:not(.concept-result-open) .concept-main {\n    min-height: auto;", styles)
 
     def test_desktop_helpbot_has_room_for_header_controls(self):
