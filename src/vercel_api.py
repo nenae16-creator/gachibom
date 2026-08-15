@@ -34,6 +34,7 @@ from src.recommendation_api import (
     ApiRequestError,
     fetch_route_directions,
     kakao_mobility_rest_api_key_configured,
+    load_accessible_public_toilets,
     load_optional_json_list,
     load_places,
     parse_bool,
@@ -72,9 +73,9 @@ def runtime_state() -> dict[str, Any]:
         roadview_metadata_path=DEFAULT_ROADVIEW_METADATA_PATH,
         overrides_path=DEFAULT_LOCATION_OVERRIDES_PATH,
     )
-    accessible_public_toilets = load_accessibility_resource_snapshot(
+    accessible_public_toilets = load_accessible_public_toilets(
         DEFAULT_ACCESSIBLE_PUBLIC_TOILETS_PATH
-    )["items"]
+    )
     power_wheelchair_chargers = load_accessibility_resource_snapshot(
         DEFAULT_POWER_WHEELCHAIR_CHARGERS_PATH
     )["items"]

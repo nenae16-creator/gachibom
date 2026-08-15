@@ -47,6 +47,7 @@ DEFAULT_TOURISM_WEAK_COURSES_PATH = ROOT / "data" / "tourism_weak_recommendation
 DEFAULT_PLACE_CATALOG_PATH = ROOT / "data" / "place_catalog.roadview_facility.json"
 DEFAULT_VISIT_INFO_OVERRIDES_PATH = ROOT / "data" / "place_visit_info_overrides.json"
 DEFAULT_ACCESSIBLE_PUBLIC_TOILETS_PATH = ROOT / "data" / "jeju_accessible_public_toilets.json"
+DEFAULT_BARRIERFREE_TOILETS_PATH = ROOT / "data" / "jeju_barrierfree_toilets.json"
 DEFAULT_POWER_WHEELCHAIR_CHARGERS_PATH = ROOT / "data" / "jeju_power_wheelchair_fast_chargers.json"
 MAX_REQUEST_BODY_BYTES = 1_000_000
 MAX_ROUTE_POINTS = 8
@@ -72,6 +73,22 @@ class ApiRequestError(ValueError):
 
 def load_places(path: Path = DEFAULT_PLACES_PATH) -> list[dict[str, Any]]:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_accessible_public_toilets(
+    primary_path: Path = DEFAULT_ACCESSIBLE_PUBLIC_TOILETS_PATH,
+    openaccess_path: Path = DEFAULT_BARRIERFREE_TOILETS_PATH,
+) -> list[dict[str, Any]]:
+    """Combine the Jeju-si public toilet snapshot with barrier-free open data points.
+
+    The Jeju-si dataset covers Jeju-si only. The barrier-free tourism datasets add
+    accessible toilet points surveyed at tourist sites, including Seogwipo-si spots
+    that the primary snapshot cannot cover. Both keep their own per-item source.
+    """
+
+    items = list(load_accessibility_resource_snapshot(primary_path)["items"])
+    items.extend(load_accessibility_resource_snapshot(openaccess_path)["items"])
+    return items
 
 
 def load_optional_json_list(path: Path, *, label: str = "optional data") -> list[dict[str, Any]]:
@@ -761,9 +778,9 @@ def create_server(
         roadview_metadata_path=roadview_metadata_path,
         overrides_path=location_overrides_path,
     )
-    RecommendationApiHandler.accessible_public_toilets = load_accessibility_resource_snapshot(
+    RecommendationApiHandler.accessible_public_toilets = load_accessible_public_toilets(
         accessible_public_toilets_path
-    )["items"]
+    )
     RecommendationApiHandler.power_wheelchair_chargers = load_accessibility_resource_snapshot(
         power_wheelchair_chargers_path
     )["items"]

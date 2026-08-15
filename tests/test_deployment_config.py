@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_DATA_FILES = {
     "data/jeju_accessible_spots.json",
     "data/jeju_accessible_public_toilets.json",
+    "data/jeju_barrierfree_toilets.json",
     "data/jeju_power_wheelchair_fast_chargers.json",
     "data/place_location_overrides.json",
     "data/roadview_image_metadata.json",
@@ -17,7 +18,8 @@ RUNTIME_DATA_FILES = {
 }
 
 RUNTIME_DATA_INCLUDE_PATTERN = (
-    "data/{jeju_{accessible_spots,accessible_public_toilets,power_wheelchair_fast_chargers},"
+    "data/{jeju_{accessible_spots,accessible_public_toilets,barrierfree_toilets,"
+    "power_wheelchair_fast_chargers},"
     "place_{location_overrides,visit_info_overrides},place_catalog.roadview_facility,"
     "roadview_image_metadata,tourism_weak_recommendation_courses}.json"
 )

@@ -23,6 +23,7 @@ data/**
 !data/place_catalog.roadview_facility.json
 !data/place_visit_info_overrides.json
 !data/jeju_accessible_public_toilets.json
+!data/jeju_barrierfree_toilets.json
 !data/jeju_power_wheelchair_fast_chargers.json
 
 web/.gitignore
